@@ -34,3 +34,14 @@ let touchX=0;
 document.addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});
 document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>55){dx<0?next():prev()}},{passive:true});
 showSlide(0);
+
+/* Quiz answer reveal / hide controls */
+document.querySelectorAll('.reveal-btn').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const panel=button.parentElement.querySelector('.answer-panel');
+    const willShow=panel.hidden;
+    panel.hidden=!willShow;
+    button.setAttribute('aria-expanded',String(willShow));
+    button.innerHTML=willShow?'HIDE ANSWER <span>−</span>':'SHOW ANSWER <span>＋</span>';
+  });
+});
