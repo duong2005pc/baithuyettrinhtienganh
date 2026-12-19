@@ -289,3 +289,8 @@ button:focus-visible { outline:2px solid #72f2f5; outline-offset:4px; }
  .conclusion-orb{min-height:180px}.conclusion-orb-inner{width:135px;height:135px;font-size:38px}.conclusion-points{gap:8px}.conclusion-points article{padding:10px}
  .quiz-single{overflow-y:auto;padding-top:20px}.single-quiz-card{padding:16px;margin:0 0 12px}.single-quiz-card h2{font-size:18px;margin:10px 0 14px}.mcq-options{grid-template-columns:1fr;gap:7px}.mcq-option{min-height:46px;padding:8px}.mcq-option span{font-size:11px}.quiz-actions{align-items:flex-start;flex-direction:column;gap:9px}.quiz-feedback{font-size:11px}
 }
+
+.team-card h3{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.team-emoji{display:inline-block;font-size:1.18em;line-height:1;filter:drop-shadow(0 0 8px rgba(93,230,237,.25));transition:transform .25s}
+.team-card:hover .team-emoji{transform:translateY(-2px) rotate(8deg)}
+.team-avatar{font-size:42px;color:#79edf1;text-shadow:0 0 22px #4be5ef77}
