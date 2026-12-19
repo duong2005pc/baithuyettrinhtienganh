@@ -14,8 +14,7 @@ function showSlide(nextIndex) {
   current.textContent = String(index + 1).padStart(2, '0');
   progress.style.width = ((index + 1) / slides.length * 100) + '%';
   notesText.textContent = slides[index].dataset.notes || 'No speaker notes for this slide.';
-  document.title = (slides[index].dataset.title || 'Slide') + ' — Understanding Bank Transactions';
-  // Keep the slide position and speaker notes in sync for assistive technology.
+  document.title = (slides[index].dataset.title || 'Slide') + ' — Banking Products and Services';
   slides.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== index)));
 }
 
@@ -37,14 +36,54 @@ function toggleFullscreen() {
 }
 document.getElementById('fullBtn').addEventListener('click', toggleFullscreen);
 
+// Multiple-choice quiz: select one option, submit, then show immediate feedback.
+// No timer and no score are recorded.
+document.querySelectorAll('.single-quiz-card').forEach(card => {
+  const options = [...card.querySelectorAll('.mcq-option')];
+  const submit = card.querySelector('.submit-answer');
+  const feedback = card.querySelector('.quiz-feedback');
+  const correctAnswer = card.dataset.answer;
+  let selected = null;
+  let submitted = false;
+
+  options.forEach(option => {
+    option.addEventListener('click', () => {
+      if (submitted) return;
+      selected = option.dataset.choice;
+      options.forEach(item => item.classList.toggle('selected', item === option));
+      submit.disabled = false;
+      feedback.textContent = '';
+      feedback.className = 'quiz-feedback';
+    });
+  });
+
+  submit.addEventListener('click', () => {
+    if (!selected || submitted) return;
+    submitted = true;
+    options.forEach(option => {
+      option.disabled = true;
+      if (option.dataset.choice === correctAnswer) option.classList.add('correct');
+      if (option.dataset.choice === selected && selected !== correctAnswer) option.classList.add('wrong');
+      option.classList.remove('selected');
+    });
+    submit.disabled = true;
+    if (selected === correctAnswer) {
+      feedback.textContent = '✓ CORRECT! Great job! 🎉';
+      feedback.classList.add('is-correct');
+    } else {
+      feedback.textContent = 'Not quite! The correct answer is ' + correctAnswer + '. Keep going! 💙';
+      feedback.classList.add('is-wrong');
+    }
+    submit.textContent = 'ANSWER SUBMITTED ✓';
+  });
+});
+
 document.addEventListener('keydown', event => {
   const target = event.target;
   const interactive = target && (
     target.matches('button, input, textarea, select, a, [contenteditable="true"]') ||
-    target.closest('.reveal-btn')
+    target.closest('.mcq-option, .submit-answer, .reveal-btn')
   );
-
-  // Let quiz buttons receive Enter/Space without also advancing the presentation.
   if (interactive && [' ', 'Enter'].includes(event.key)) return;
 
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(event.key)) {
@@ -70,15 +109,5 @@ document.addEventListener('touchend', event => {
   const dx = event.changedTouches[0].screenX - touchX;
   if (Math.abs(dx) > 55) dx < 0 ? next() : prev();
 }, { passive: true });
-
-document.querySelectorAll('.reveal-btn').forEach(button => {
-  button.addEventListener('click', () => {
-    const panel = button.parentElement.querySelector('.answer-panel');
-    const willShow = panel.hidden;
-    panel.hidden = !willShow;
-    button.setAttribute('aria-expanded', String(willShow));
-    button.innerHTML = willShow ? 'HIDE ANSWER <span>−</span>' : 'SHOW ANSWER <span>＋</span>';
-  });
-});
 
 showSlide(0);
