@@ -110,4 +110,72 @@ document.addEventListener('touchend', event => {
   if (Math.abs(dx) > 55) dx < 0 ? next() : prev();
 }, { passive: true });
 
+
+// Original synthesized "Banking Vibes" bed: soft piano-like plucks + warm electronic pad.
+// Audio starts only after the presenter presses the music button (browser autoplay policy).
+const musicButton = document.getElementById('musicBtn');
+let musicContext = null;
+let musicMaster = null;
+let musicTimer = null;
+let musicStep = 0;
+let musicPlaying = false;
+const musicNotes = [
+  [261.63,329.63,392.00,523.25],
+  [220.00,261.63,329.63,440.00],
+  [174.61,220.00,261.63,349.23],
+  [196.00,246.94,293.66,392.00]
+];
+function playSoftNote(frequency, start, duration, volume, type='sine') {
+  const osc = musicContext.createOscillator();
+  const gain = musicContext.createGain();
+  const filter = musicContext.createBiquadFilter();
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, start);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(type === 'triangle' ? 2400 : 1300, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(filter); filter.connect(gain); gain.connect(musicMaster);
+  osc.start(start); osc.stop(start + duration + 0.04);
+}
+function musicBeat() {
+  if (!musicContext || !musicPlaying) return;
+  const chord = musicNotes[Math.floor(musicStep / 4) % musicNotes.length];
+  const now = musicContext.currentTime + 0.03;
+  // Warm sustained chord underneath the piano pattern.
+  if (musicStep % 4 === 0) {
+    chord.slice(0,3).forEach((f,i) => playSoftNote(f / 2, now, 1.65, 0.018, 'sine'));
+  }
+  const melody = [chord[0],chord[2],chord[1],chord[3],chord[2],chord[1],chord[0],chord[2]];
+  const note = melody[musicStep % melody.length];
+  playSoftNote(note, now, 0.62, 0.065, 'triangle');
+  playSoftNote(note * 2, now + 0.008, 0.34, 0.012, 'sine');
+  musicStep++;
+}
+async function toggleMusic() {
+  if (!musicContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { musicButton.textContent = '♪ AUDIO UNAVAILABLE'; return; }
+    musicContext = new AudioContextClass();
+    musicMaster = musicContext.createGain();
+    musicMaster.gain.value = 0.48;
+    musicMaster.connect(musicContext.destination);
+  }
+  if (musicContext.state === 'suspended') await musicContext.resume();
+  musicPlaying = !musicPlaying;
+  if (musicPlaying) {
+    musicButton.textContent = '♫ MUSIC ON';
+    musicButton.setAttribute('aria-pressed','true');
+    musicBeat();
+    musicTimer = window.setInterval(musicBeat, 520);
+  } else {
+    window.clearInterval(musicTimer);
+    musicTimer = null;
+    musicButton.textContent = '♪ MUSIC OFF';
+    musicButton.setAttribute('aria-pressed','false');
+  }
+}
+musicButton.addEventListener('click', toggleMusic);
+
 showSlide(0);
