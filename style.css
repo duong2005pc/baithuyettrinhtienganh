@@ -302,3 +302,5 @@ button:focus-visible { outline:2px solid #72f2f5; outline-offset:4px; }
 .team-card:nth-child(3) .team-avatar{background:linear-gradient(145deg,#17616c,#12384e)}
 .team-card:nth-child(4) .team-avatar{background:linear-gradient(145deg,#45536e,#1b3550)}
 .team-card:hover .team-avatar{transform:translateY(-3px)}
+
+.brand-mark{font-family:Arial,sans-serif;font-size:20px;font-weight:700;line-height:1;color:#06243a}
