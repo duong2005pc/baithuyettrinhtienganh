@@ -341,9 +341,3 @@ button:focus-visible { outline:2px solid #72f2f5; outline-offset:4px; }
   .team-avatar { width: 88px; height: 88px; margin: 10px auto 14px; }
 }
 
-
-/* Soft original piano + electronic background music controls */
-#musicBtn{border:1px solid rgba(105,220,229,.34);background:rgba(18,65,84,.62);color:#b9f5f5;border-radius:999px;padding:9px 13px;font:800 9px/1 Arial,sans-serif;letter-spacing:1.3px;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-#musicBtn:hover{background:rgba(29,111,127,.7);border-color:rgba(126,240,241,.7);transform:translateY(-1px)}
-#musicBtn[aria-pressed="true"]{background:linear-gradient(110deg,#176d79,#164b69);color:#fff;border-color:rgba(130,245,239,.75);box-shadow:0 0 18px rgba(71,218,220,.16)}
-@media(max-width:600px){#musicBtn{padding:8px 9px;font-size:8px;letter-spacing:.7px}}
